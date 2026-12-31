@@ -108,11 +108,11 @@ const KEY_ALPHABET: &[u8] = b"abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23
 
 /// Genera una clave virtual con formato `aipx_live_…` / `aipx_test_…`.
 pub fn generate_virtual_key(live: bool) -> String {
-    use rand::Rng;
-    let mut rng = rand::thread_rng();
+    use rand::RngExt;
+    let mut rng = rand::rng();
     let body: String = (0..32)
         .map(|_| {
-            let idx = rng.gen_range(0..KEY_ALPHABET.len());
+            let idx = rng.random_range(0..KEY_ALPHABET.len());
             KEY_ALPHABET[idx] as char
         })
         .collect();

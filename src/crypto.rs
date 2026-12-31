@@ -6,7 +6,7 @@
 
 use aes_gcm::aead::{Aead, KeyInit};
 use aes_gcm::{Aes256Gcm, Key, Nonce};
-use rand::RngCore;
+use rand::RngExt;
 use std::path::Path;
 
 const PREFIX: &str = "enc:v1:";
@@ -33,7 +33,7 @@ impl Crypto {
             bytes
         } else {
             let mut k = [0u8; 32];
-            rand::thread_rng().fill_bytes(&mut k);
+            rand::rng().fill(&mut k);
             std::fs::write(&key_path, hex::encode(k))?;
             #[cfg(unix)]
             {
@@ -53,7 +53,7 @@ impl Crypto {
     /// Cifra y devuelve `enc:v1:<hex(nonce || ciphertext+tag)>`.
     pub fn encrypt(&self, plaintext: &str) -> anyhow::Result<String> {
         let mut nonce_bytes = [0u8; 12];
-        rand::thread_rng().fill_bytes(&mut nonce_bytes);
+        rand::rng().fill(&mut nonce_bytes);
         let nonce = Nonce::from_slice(&nonce_bytes);
 
         let ciphertext = self
