@@ -1,0 +1,51 @@
+[package]
+name = "aiproxy"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "AIProxy — local-first AI firewall and control plane for desktop and servers"
+authors = ["Juan Marcos Bravo Medina (JMarc) <jmarc1499@gmail.com>"]
+readme = "README.md"
+license = "AGPL-3.0-only"
+homepage = "https://aiproxy.dev"
+repository = "https://github.com/jmarc9901/aiproxy"
+keywords = ["ai", "proxy", "security", "llm", "guardrails"]
+categories = ["web-programming", "command-line-utilities"]
+
+[lib]
+name = "aiproxy"
+path = "src/lib.rs"
+
+[[bin]]
+name = "aiproxy"
+path = "src/main.rs"
+
+[dependencies]
+axum = { version = "0.8", features = ["json"] }
+tokio = { version = "1", features = ["full"] }
+tower = "0.5"
+tower-http = { version = "0.7", features = ["cors", "fs", "trace", "set-header"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "stream", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_yaml = "0.9"
+rusqlite = { version = "0.44", features = ["bundled"] }
+clap = { version = "4", features = ["derive"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+regex = "1"
+aes-gcm = "0.11"
+rand = "0.8"
+sha2 = "0.11"
+hex = "0.4"
+thiserror = "2"
+anyhow = "1"
+futures-util = "0.3"
+bytes = "1"
+dotenvy = "0.15"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

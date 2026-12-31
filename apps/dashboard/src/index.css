@@ -1,0 +1,240 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============ Tokens de marca (valores RGB para alpha) ============ */
+:root,
+[data-theme="dark"] {
+  --c-bg: 10 14 26; /* #0A0E1A */
+  --c-surface: 18 24 41; /* #121829 */
+  --c-surface-2: 23 31 54; /* #171F36 */
+  --c-border: 35 44 69; /* #232C45 */
+  --c-text: 234 240 255; /* #EAF0FF */
+  --c-muted: 147 160 196; /* #93A0C4 */
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --c-bg: 246 248 254; /* #F6F8FE */
+  --c-surface: 255 255 255;
+  --c-surface-2: 241 245 253;
+  --c-border: 226 232 245; /* #E2E8F5 */
+  --c-text: 11 16 32; /* #0B1020 */
+  --c-muted: 90 103 140; /* #5A678C */
+  color-scheme: light;
+}
+
+* {
+  border-color: rgb(var(--c-border));
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  font-feature-settings: "cv11", "ss01";
+  text-rendering: optimizeLegibility;
+}
+
+/* Fondo de aplicación con halo de marca muy sutil */
+.app-shell-bg {
+  background-color: rgb(var(--c-bg));
+  background-image:
+    radial-gradient(900px 420px at 85% -10%, rgba(59, 130, 246, 0.1), transparent 60%),
+    radial-gradient(760px 380px at -10% 0%, rgba(139, 92, 246, 0.08), transparent 55%);
+}
+[data-theme="light"] .app-shell-bg {
+  background-image:
+    radial-gradient(900px 420px at 85% -10%, rgba(37, 99, 235, 0.07), transparent 60%),
+    radial-gradient(760px 380px at -10% 0%, rgba(124, 58, 237, 0.05), transparent 55%);
+}
+
+::selection {
+  background: rgba(59, 130, 246, 0.35);
+}
+
+/* Scrollbars discretas */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--c-border)) transparent;
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgb(var(--c-border));
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background-color: #33406a;
+  background-clip: content-box;
+}
+
+@layer components {
+  .focus-ring {
+    @apply outline-none focus-visible:ring-2 focus-visible:ring-brand/70 focus-visible:ring-offset-2 focus-visible:ring-offset-bg;
+  }
+
+  .card {
+    @apply rounded-lg border border-line bg-surface shadow-card;
+  }
+
+  .card-pad {
+    @apply card p-4 sm:p-5;
+  }
+
+  .input-base {
+    @apply flex h-9 w-full rounded-md border border-line bg-bg/60 px-3 text-sm text-ink
+      placeholder:text-muted/70 transition-colors
+      hover:border-[#33406a] focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25
+      disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  [data-theme="light"] .input-base {
+    @apply bg-white;
+  }
+
+  .label-base {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-[0.08em] text-muted;
+  }
+
+  .table-dense {
+    @apply w-full border-collapse text-sm;
+  }
+  .table-dense thead th {
+    @apply sticky top-0 z-10 border-b border-line bg-surface/95 px-3 py-2 text-left text-[11px]
+      font-semibold uppercase tracking-[0.08em] text-muted backdrop-blur;
+  }
+  .table-dense tbody td {
+    @apply border-b border-line/60 px-3 py-2.5 align-middle;
+  }
+  .table-dense tbody tr {
+    @apply transition-colors;
+  }
+  .table-dense tbody tr.clickable {
+    @apply cursor-pointer hover:bg-surface2/70;
+  }
+
+  .mono {
+    @apply font-mono text-[12.5px];
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold leading-4;
+  }
+
+  .nav-link {
+    @apply relative flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-sm font-medium
+      text-muted transition-colors hover:bg-surface2 hover:text-ink;
+  }
+  .nav-link.active {
+    @apply bg-surface2 text-ink;
+  }
+  .nav-link.active::before {
+    content: "";
+    @apply absolute left-[-12px] top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-gradient-to-b from-brand-cyan via-brand to-brand-violet;
+  }
+}
+
+/* Esqueleto de carga */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgb(var(--c-surface-2));
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(147, 160, 196, 0.12),
+    transparent
+  );
+  animation: shimmer 1.6s infinite;
+}
+
+/* Código / bloques pre */
+.code-block {
+  @apply overflow-auto rounded-md border border-line bg-[#070B16] p-3 font-mono text-[12px] leading-5 text-[#C9D6F7];
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+[data-theme="light"] .code-block {
+  background: #0b1020;
+  color: #d7e1ff;
+}
+
+/* Ocultar flechas de inputs number en algunos contextos */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Slider propio */
+input[type="range"].aipx-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    #3b82f6 0%,
+    #3b82f6 var(--fill, 50%),
+    rgb(var(--c-border)) var(--fill, 50%),
+    rgb(var(--c-border)) 100%
+  );
+  outline: none;
+}
+input[type="range"].aipx-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #eaf0ff;
+  border: 3px solid #3b82f6;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  transition: transform 0.12s ease;
+}
+input[type="range"].aipx-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+input[type="range"].aipx-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #eaf0ff;
+  border: 3px solid #3b82f6;
+  cursor: pointer;
+}
+
+/* Diálogo: bloquear scroll del body cuando hay overlay */
+body.dialog-open {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

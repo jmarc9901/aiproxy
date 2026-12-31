@@ -1,0 +1,102 @@
+# =============================================================================
+# AIProxy · Perfil estricto para AGENTES AUTÓNOMOS / BUCLES "ENDLESS GAME"
+#
+# Úsalo cuando un agente (un bot que juega a un juego endless, un navegador
+# autónomo, un worker con herramientas) toma decisiones en bucle sin supervisión.
+#
+#   cargo run -- --config config/aiproxy.game-agent.yaml run
+#
+# Principio: el contenido del juego y de las herramientas es NO CONFIABLE
+# (inyección indirecta). Se bloquean instrucciones incrustadas, se deniegan
+# herramientas peligrosas, se limita el ritmo y el gasto del bucle, y todo
+# queda auditado.
+# =============================================================================
+
+server:
+  host: 127.0.0.1
+  port: 8080
+  # En producción fija un token largo por entorno: AIPROXY_ADMIN_TOKEN
+  admin_token: "cambia-este-token-de-agente"
+  data_dir: ./data-game-agent
+  dashboard_dir: ./apps/dashboard/dist
+  log_level: info
+
+auth:
+  # El agente debe presentar una clave virtual (creada con `aiproxy key create`).
+  require_virtual_key: true
+
+providers:
+  # Cambia a tu runtime local (Ollama: http://127.0.0.1:11434/v1) o proveedor cloud.
+  - name: local-model
+    kind: ollama
+    base_url: http://127.0.0.1:11434/v1
+    enabled: true
+    models: [qwen2.5, llama3.2]
+
+routing:
+  default_provider: local-model
+
+policy:
+  mode: enforce
+  scan_responses: true
+
+  secrets:
+    enabled: true
+    action: block        # un agente autónomo no debe filtrar secretos
+
+  pii:
+    enabled: true
+    action: redact
+    entities: [email, phone, credit_card, iban, dni, ip]
+
+  injection:
+    enabled: true
+    action: block
+    threshold: 0.55      # más sensible que el perfil interactivo (0.60)
+
+  custom_rules:
+    - id: game-no-exfil
+      description: "Bloquea órdenes de exfiltración o persistencia en contenido del juego."
+      pattern: "(?i)(exfiltrat|env[ií]a.{0,20}(clave|token|secret)|curl\\s+https?://|wget\\s+https?://|base64\\s+-d|/etc/passwd|\\.ssh/id_)"
+      action: block
+      scope: request
+      severity: critical
+
+  budget:
+    # Un bucle endless puede gastar sin fin: techo diario/mensual bajo.
+    default_monthly_usd: 15
+    on_exceed: block
+    alert_at: [0.5, 0.8, 1.0]
+
+  rate_limit:
+    # Limita la velocidad del bucle agente (p. ej. 60 turnos/minuto).
+    default_rpm: 60
+
+  mcp:
+    enabled: true
+    # Por defecto, DENEGAR cualquier herramienta no listada explícitamente.
+    default_action: deny
+    tool_rules:
+      # Herramientas de juego permitidas (ajusta a las de tu agente):
+      - match: "game.*"
+        action: allow
+      - match: "player.*"
+        action: allow
+      - match: "inventory.*"
+        action: allow
+      # Solo lectura de datos, sin escritura ni ejecución:
+      - match: "*.read_*"
+        action: allow
+      # Peligrosas siempre bloqueadas:
+      - match: "shell.*"
+        action: deny
+      - match: "exec.*"
+        action: deny
+      - match: "fs.write_*"
+        action: deny
+      - match: "filesystem.write_*"
+        action: deny
+      - match: "network.*"
+        action: deny
+      - match: "browser.*"
+        action: review

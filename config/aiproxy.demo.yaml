@@ -1,0 +1,61 @@
+# =============================================================================
+# AIProxy · Configuración de DEMOSTRACIÓN OFFLINE (sin claves de proveedor)
+#
+#   1) Arranca el proveedor falso OpenAI-compatible:
+#        node scripts/mock-provider.mjs
+#   2) Arranca AIProxy con esta configuración:
+#        cargo run -- --config config/aiproxy.demo.yaml run
+#   3) Abre http://127.0.0.1:8080  ·  token admin: demo-admin-token
+#
+# Opcional, prueba end-to-end (40 comprobaciones):
+#   $env:AIPROXY_URL="http://127.0.0.1:8080"
+#   $env:AIPROXY_ADMIN_TOKEN="demo-admin-token"
+#   node scripts/smoke-test.mjs
+# =============================================================================
+
+server:
+  host: 127.0.0.1
+  port: 8080
+  admin_token: "demo-admin-token"
+  data_dir: ./data
+  dashboard_dir: ./apps/dashboard/dist
+  log_level: info
+
+auth:
+  # La demo permite también llamadas /v1 sin clave para facilitar pruebas manuales.
+  require_virtual_key: false
+
+providers:
+  - name: mock
+    kind: generic
+    base_url: http://127.0.0.1:9100/v1
+    enabled: true
+    models: [mock-mini]
+
+routing:
+  default_provider: mock
+
+policy:
+  mode: enforce
+  scan_responses: true
+  secrets: { enabled: true, action: redact }
+  pii:
+    enabled: true
+    action: redact
+    entities: [email, phone, credit_card, iban, dni, ip]
+  injection: { enabled: true, action: block, threshold: 0.60 }
+  custom_rules: []
+  budget:
+    default_monthly_usd: 100
+    on_exceed: block
+    alert_at: [0.8, 1.0]
+  rate_limit:
+    default_rpm: 120
+  mcp:
+    enabled: true
+    default_action: review
+    tool_rules:
+      - match: "shell.exec"
+        action: deny
+      - match: "*.read_*"
+        action: allow

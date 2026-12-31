@@ -1,0 +1,101 @@
+# =============================================================================
+# AIProxy · Configuración de ejemplo
+# Copia este archivo a ./aiproxy.yaml (o config/aiproxy.yaml) y edítalo.
+# Las variables de entorno del proceso se cargan también desde .env
+# =============================================================================
+
+server:
+  host: 127.0.0.1          # 0.0.0.0 para modo servidor/equipo (protégelo con token y TLS delante)
+  port: 8080
+  # Token de administración del dashboard y de la API /api/v1.
+  # Déjalo vacío para que AIProxy genere uno y lo guarde en la base de datos.
+  # También puedes definir AIPROXY_ADMIN_TOKEN.
+  admin_token: "cambia-este-token-de-admin"
+  data_dir: ./data
+  # Directorio del dashboard compilado (apps/dashboard/dist). Si no existe, la API sigue funcionando.
+  dashboard_dir: ./apps/dashboard/dist
+  log_level: info          # trace | debug | info | warn | error
+
+auth:
+  # Si true, /v1 exige una clave virtual (o el token admin). Si false, permite tráfico local sin clave.
+  require_virtual_key: true
+
+# Proveedores aguas arriba. Las claves se leen del entorno en el primer arranque
+# y se guardan cifradas (AES-256-GCM) en la base de datos local.
+providers:
+  - name: openai
+    kind: openai
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+    enabled: true
+    models: [gpt-4o-mini, gpt-4o, gpt-4.1-mini, gpt-4.1, o4-mini]
+
+  - name: ollama
+    kind: ollama
+    base_url: http://127.0.0.1:11434/v1
+    enabled: true
+    models: [llama3.2, qwen2.5, deepseek-r1]
+
+  # Ejemplo Anthropic (endpoint compatible con el esquema de mensajes de OpenAI
+  # a través de la capa de traducción; en el MVP se recomienda el conector OpenAI-compatible):
+  # - name: anthropic
+  #   kind: anthropic
+  #   base_url: https://api.anthropic.com/v1
+  #   api_key_env: ANTHROPIC_API_KEY
+  #   enabled: false
+
+routing:
+  default_provider: openai
+  # Enrutado explícito modelo -> proveedor (también puedes usar "proveedor/modelo" en la petición).
+  model_map:
+    llama3.2: ollama
+    qwen2.5: ollama
+    deepseek-r1: ollama
+
+policy:
+  # enforce = bloquea/redacta de verdad · audit = solo registra lo que habría hecho
+  mode: enforce
+  scan_responses: true
+
+  secrets:
+    enabled: true
+    action: redact        # allow | redact | block
+
+  pii:
+    enabled: true
+    action: redact
+    entities: [email, phone, credit_card, iban, dni, ip]
+
+  injection:
+    enabled: true
+    action: block
+    threshold: 0.60       # puntuación mínima (0-1) para bloquear
+
+  # Reglas propias en expresiones regulares (Rust regex, sin lookaround).
+  custom_rules:
+    - id: ejemplo-codigo-proyecto
+      description: "Bloquea menciones al nombre interno del proyecto Fénix."
+      pattern: "(?i)proyecto f[ée]nix"
+      action: block       # allow | redact | block
+      scope: request      # request | response | both
+      severity: high
+
+  budget:
+    default_monthly_usd: 25.0
+    on_exceed: block      # block | warn
+    alert_at: [0.8, 1.0]
+
+  rate_limit:
+    default_rpm: 120      # peticiones por minuto y clave virtual
+
+  mcp:
+    enabled: true
+    default_action: review   # allow | review | deny
+    # Reglas por herramienta (coincidencia exacta o prefijo "servidor.*"):
+    tool_rules:
+      - match: "filesystem.write_file"
+        action: review
+      - match: "shell.exec"
+        action: deny
+      - match: "*.read_*"
+        action: allow

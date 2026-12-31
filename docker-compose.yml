@@ -1,0 +1,36 @@
+# AIProxy · despliegue para servidor/equipo.
+# Uso:
+#   1) (opcional) cp config/aiproxy.example.yaml aiproxy.yaml y edítalo
+#   2) define AIPROXY_ADMIN_TOKEN y OPENAI_API_KEY en un archivo .env
+#   3) docker compose up -d --build
+# Panel: http://localhost:8080
+
+services:
+  aiproxy:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+    image: jmarc9901/aiproxy:latest
+    container_name: aiproxy
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      AIPROXY_HOST: "0.0.0.0"
+      AIPROXY_PORT: "8080"
+      AIPROXY_DATA_DIR: /data
+      # Cambia esto (o defínelo en .env). Si se deja vacío se genera uno en /data.
+      AIPROXY_ADMIN_TOKEN: ${AIPROXY_ADMIN_TOKEN:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AIPROXY_LOG_LEVEL: ${AIPROXY_LOG_LEVEL:-info}
+    volumes:
+      - aiproxy-data:/data
+      # Para usar un YAML propio, crea primero ./aiproxy.yaml (si no, Docker crearía un directorio):
+      # - ./aiproxy.yaml:/app/aiproxy.yaml:ro
+    # Permite alcanzar Ollama corriendo en el host: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  aiproxy-data:
