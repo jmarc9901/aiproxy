@@ -177,6 +177,11 @@ pub async fn compliance(
         return Ok(Json(report).into_response());
     }
 
+    if format == "html" {
+        let html = render_html(&report);
+        return Ok(([(header::CONTENT_TYPE, "text/html; charset=utf-8")], html).into_response());
+    }
+
     // --- Markdown ---
     let mut md = String::new();
     md.push_str(&format!(
@@ -277,4 +282,131 @@ pub async fn compliance(
         md,
     )
         .into_response())
+}
+
+/// Escapa texto para HTML.
+fn esc_html(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+/// Renderiza un informe HTML autónomo e imprimible (el navegador puede guardarlo como PDF).
+fn render_html(report: &Value) -> String {
+    let g = |path: &str| -> String {
+        let mut cur = report;
+        for part in path.split('.') {
+            cur = cur.get(part).unwrap_or(&Value::Null);
+        }
+        match cur {
+            Value::String(s) => esc_html(s),
+            Value::Null => "—".to_string(),
+            other => esc_html(&other.to_string()),
+        }
+    };
+
+    let status_badge = |s: &str| match s {
+        "implemented" => "<span class=\"b ok\">✅ Implementado</span>",
+        "partial" => "<span class=\"b warn\">🟡 Parcial</span>",
+        _ => "<span class=\"b plan\">🗓️ Planificado</span>",
+    };
+
+    let mut rows = String::new();
+    if let Some(controls) = report.get("controls").and_then(|c| c.as_array()) {
+        for c in controls {
+            let status = c
+                .get("status")
+                .and_then(|v| v.as_str())
+                .unwrap_or("planned");
+            rows.push_str(&format!(
+                "<tr><td class=\"mono\">{}</td><td>{}</td><td class=\"mut\">{}</td><td>{}</td><td>{}</td></tr>",
+                esc_html(c.get("id").and_then(|v| v.as_str()).unwrap_or("")),
+                esc_html(c.get("area").and_then(|v| v.as_str()).unwrap_or("")),
+                esc_html(c.get("requirement").and_then(|v| v.as_str()).unwrap_or("")),
+                status_badge(status),
+                esc_html(c.get("evidence").and_then(|v| v.as_str()).unwrap_or("")),
+            ));
+        }
+    }
+
+    let mut detector_rows = String::new();
+    if let Some(dets) = report
+        .pointer("/summary/detectors")
+        .and_then(|d| d.as_array())
+    {
+        for d in dets {
+            detector_rows.push_str(&format!(
+                "<tr><td>{}</td><td>{}</td><td>{}</td></tr>",
+                esc_html(d.get("detector").and_then(|v| v.as_str()).unwrap_or("-")),
+                d.get("count").map(|v| v.to_string()).unwrap_or_default(),
+                d.get("blocked").map(|v| v.to_string()).unwrap_or_default(),
+            ));
+        }
+    }
+
+    format!(
+        r#"<!doctype html><html lang="es"><head><meta charset="utf-8"/>
+<title>Informe de cumplimiento · AIProxy</title>
+<style>
+:root {{ --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --brand:#2563eb; }}
+* {{ box-sizing:border-box; }}
+body {{ font-family:Inter,'Segoe UI',system-ui,sans-serif; color:var(--ink); margin:0; padding:40px; background:#f8fafc; }}
+.wrap {{ max-width:980px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:16px; padding:40px; }}
+h1 {{ margin:0 0 4px; font-size:28px; }}
+.sub {{ color:var(--mut); font-size:13px; margin-bottom:24px; }}
+.cards {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin:20px 0 28px; }}
+.card {{ border:1px solid var(--line); border-radius:12px; padding:14px 16px; }}
+.card .k {{ font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--mut); }}
+.card .v {{ font-size:22px; font-weight:800; margin-top:4px; }}
+h2 {{ font-size:17px; margin:28px 0 12px; }}
+table {{ width:100%; border-collapse:collapse; font-size:12.5px; }}
+th,td {{ text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }}
+th {{ background:#f1f5f9; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:#334155; }}
+.mono {{ font-family:ui-monospace,Consolas,monospace; font-weight:700; white-space:nowrap; }}
+.mut {{ color:var(--mut); }}
+.b {{ white-space:nowrap; font-weight:700; font-size:11.5px; }}
+.b.ok {{ color:#047857; }} .b.warn {{ color:#b45309; }} .b.plan {{ color:#475569; }}
+.foot {{ margin-top:28px; color:var(--mut); font-size:11.5px; border-top:1px solid var(--line); padding-top:14px; }}
+@media print {{ body {{ background:#fff; padding:0; }} .wrap {{ border:0; border-radius:0; }} .noprint {{ display:none; }} }}
+.noprint {{ margin-bottom:16px; }}
+.noprint button {{ background:var(--brand); color:#fff; border:0; border-radius:10px; padding:10px 18px; font-weight:700; cursor:pointer; }}
+</style></head><body><div class="wrap">
+<div class="noprint"><button onclick="window.print()">🖨️ Imprimir / guardar como PDF</button></div>
+<h1>Informe de cumplimiento · AIProxy {ver}</h1>
+<div class="sub">Generado: {gen} · Periodo: {range} · Juan Marcos Bravo Medina — JMarc · Hecho en Santiago de Cuba 🇨🇺</div>
+<div class="cards">
+  <div class="card"><div class="k">Peticiones</div><div class="v">{req}</div></div>
+  <div class="card"><div class="k">Bloqueos</div><div class="v">{blocked}</div></div>
+  <div class="card"><div class="k">Hallazgos</div><div class="v">{findings}</div></div>
+  <div class="card"><div class="k">Coste USD</div><div class="v">{cost}</div></div>
+  <div class="card"><div class="k">Alertas abiertas</div><div class="v">{alerts}</div></div>
+  <div class="card"><div class="k">Aprobaciones pend.</div><div class="v">{approvals}</div></div>
+  <div class="card"><div class="k">Auditoría</div><div class="v">{audit}</div></div>
+  <div class="card"><div class="k">Claves activas</div><div class="v">{keys}</div></div>
+</div>
+<h2>Hallazgos por detector</h2>
+<table><thead><tr><th>Detector</th><th>Hallazgos</th><th>Bloqueos</th></tr></thead><tbody>{detrows}</tbody></table>
+<h2>Controles RGPD · UE AI Act</h2>
+<table><thead><tr><th>ID</th><th>Área</th><th>Referencia</th><th>Estado</th><th>Evidencia</th></tr></thead><tbody>{rows}</tbody></table>
+<p class="foot">Informe generado por AIProxy a partir de registros locales. No constituye auditoría legal; para certificación formal involucra a un auditor.</p>
+</div></body></html>"#,
+        ver = g("version"),
+        gen = g("generated_at"),
+        range = g("range"),
+        req = g("summary.totals.requests"),
+        blocked = g("summary.totals.blocked"),
+        findings = g("summary.totals.findings"),
+        cost = g("summary.totals.cost_usd"),
+        alerts = g("summary.open_alerts"),
+        approvals = g("summary.pending_approvals"),
+        audit = g("summary.audit_events"),
+        keys = g("summary.active_virtual_keys"),
+        detrows = if detector_rows.is_empty() {
+            "<tr><td colspan=3 class=mut>Sin hallazgos en el periodo.</td></tr>".to_string()
+        } else {
+            detector_rows
+        },
+        rows = rows,
+    )
 }

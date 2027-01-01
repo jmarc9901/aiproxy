@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ScrollText, ChevronRight, ShieldCheck, KeyRound, ServerCog, Bell, Blocks, Settings2, LogIn, Gauge, FileDown, FileJson } from "lucide-react";
+import { ScrollText, ChevronRight, ShieldCheck, KeyRound, ServerCog, Bell, Blocks, Settings2, LogIn, Gauge, FileDown, FileJson, FileText } from "lucide-react";
 import { useApi } from "@/lib/client";
 import { TOKEN_KEY } from "@/lib/api";
 import { useAsync } from "@/lib/hooks";
@@ -124,9 +124,9 @@ export default function AuditPage() {
   const { api, demo } = useApi();
   const state = useAsync(() => api.listAudit({ limit: 200 }), [api]);
   const events = state.data?.items ?? [];
-  const [exporting, setExporting] = useState<"md" | "json" | null>(null);
+  const [exporting, setExporting] = useState<"md" | "json" | "html" | null>(null);
 
-  async function downloadCompliance(format: "md" | "json") {
+  async function downloadCompliance(format: "md" | "json" | "html") {
     try {
       setExporting(format);
       const token = localStorage.getItem(TOKEN_KEY) ?? "";
@@ -138,8 +138,8 @@ export default function AuditPage() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download =
-        format === "md" ? "aiproxy-informe-cumplimiento.md" : "aiproxy-informe-cumplimiento.json";
+      const ext = format === "md" ? "md" : format === "json" ? "json" : "html";
+      a.download = `aiproxy-informe-cumplimiento.${ext}`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -163,6 +163,9 @@ export default function AuditPage() {
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => downloadCompliance("json")} disabled={exporting !== null}>
                   <FileJson size={14} /> {exporting === "json" ? "Generando…" : "JSON"}
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => downloadCompliance("html")} disabled={exporting !== null}>
+                  <FileText size={14} /> {exporting === "html" ? "Generando…" : "HTML/PDF"}
                 </Button>
               </>
             )}
