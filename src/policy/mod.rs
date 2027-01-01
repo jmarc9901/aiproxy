@@ -192,6 +192,24 @@ fn decide(detections: &[Detection]) -> String {
     }
 }
 
+/// Ejecuta el pipeline de detectores sobre un único segmento de texto
+/// (utilizado por los adaptadores de proveedor con formatos propios, p. ej. Anthropic).
+pub fn inspect_segment(
+    text: &mut String,
+    location: String,
+    policy: &PolicyConfig,
+    phase: custom::Phase,
+) -> Vec<Detection> {
+    let mut out = Vec::new();
+    process_text(text, location, policy, phase, &mut out);
+    out
+}
+
+/// Decisión agregada (`block > review > redact > allow`) para un conjunto de hallazgos.
+pub fn aggregate_decision(detections: &[Detection]) -> String {
+    decide(detections)
+}
+
 /// Inspecciona y transforma un cuerpo de petición chat/completions.
 pub fn evaluate_request(policy: &PolicyConfig, body: &mut Value) -> PolicyReport {
     let mut detections = Vec::new();

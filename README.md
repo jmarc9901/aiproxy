@@ -126,6 +126,18 @@ AIPROXY_ADMIN_TOKEN=demo-admin-token \
 On Windows PowerShell set the variables with `$env:AIPROXY_URL="..."` and `$env:AIPROXY_ADMIN_TOKEN="..."`.
 There is also `scripts/dev.ps1`, which detects the portable MinGW toolchain if MSVC Build Tools are missing.
 
+### Use with Claude Code (native Anthropic Messages)
+
+AIProxy also exposes the native **Anthropic Messages API** at `/v1/messages`, so [Claude Code](https://docs.anthropic.com/en/docs/claude-code) can run through the same firewall:
+
+```bash
+export ANTHROPIC_BASE_URL=http://127.0.0.1:8080
+export ANTHROPIC_AUTH_TOKEN=aipx_live_...   # or the admin token
+claude
+```
+
+Add an Anthropic upstream (`base_url: https://api.anthropic.com/v1`, `api_key_env: ANTHROPIC_API_KEY`) and route `claude-*` models to it. AIProxy inspects the system prompt, messages, **tool results** (indirect injection from files/web/game state), tool descriptions and `tool_use` blocks; secrets/PII are redacted and dangerous tools are blocked or sent to the MCP approval queue. Streaming SSE is supported. Verified end-to-end with `node scripts/smoke-anthropic.mjs` (13 checks).
+
 ### Connect any OpenAI-compatible client
 
 Change the base URL and use a virtual key (or the admin token) as the API key:

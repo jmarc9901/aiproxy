@@ -5,6 +5,7 @@
 //! al proveedor → reenvío (con streaming SSE) → inspección de respuesta (no streaming)
 //! → registro, hallazgos y alertas.
 
+pub mod anthropic;
 pub mod pricing;
 
 use std::sync::{Arc, Mutex};
@@ -30,6 +31,7 @@ pub fn router() -> Router<AppState> {
     Router::new()
         .route("/models", get(list_models))
         .route("/chat/completions", post(chat_completions))
+        .route("/messages", post(anthropic::messages))
         .route("/embeddings", post(embeddings))
         .fallback(proxy_not_found)
 }
