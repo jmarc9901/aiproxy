@@ -45,6 +45,13 @@ anyhow = "1"
 futures-util = "0.3"
 bytes = "1"
 dotenvy = "0.15"
+rust-embed = { version = "8", optional = true }
+mime_guess = { version = "2", optional = true }
+
+[features]
+default = []
+# Binario de distribución: integra apps/dashboard/dist dentro del ejecutable.
+embed-dashboard = ["dep:rust-embed", "dep:mime_guess"]
 
 [profile.release]
 lto = "thin"

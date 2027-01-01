@@ -117,7 +117,15 @@ pub async fn run(config_path: Option<PathBuf>) -> anyhow::Result<()> {
     let addr: SocketAddr = format!("{}:{}", config.server.host, config.server.port).parse()?;
     let listener = tokio::net::TcpListener::bind(addr).await?;
 
-    let dashboard_ready = config.server.dashboard_dir.join("index.html").exists();
+    let dashboard_ready = {
+        let on_disk = config.server.dashboard_dir.join("index.html").exists();
+        // En los binarios de distribución el dashboard viaja embebido.
+        if cfg!(feature = "embed-dashboard") {
+            true
+        } else {
+            on_disk
+        }
+    };
     println!();
     println!("  ┌──────────────────────────────────────────────────────┐");
     println!("  │  AIProxy v{VERSION:<42}│");
@@ -184,12 +192,19 @@ async fn security_headers(req: Request, next: Next) -> Response {
     response
 }
 
-/// Fallback del SPA: sirve el archivo estático real si existe (con su mime correcto
-/// gracias a [`ServeFile`]) y, en cualquier otra ruta de navegación, `index.html`.
+/// Dashboard integrado en el binario (solo con `--features embed-dashboard`).
+#[cfg(feature = "embed-dashboard")]
+#[derive(rust_embed::RustEmbed)]
+#[folder = "apps/dashboard/dist"]
+struct EmbeddedDashboard;
+
+/// Fallback del SPA (modo disco, desarrollo): sirve el archivo estático real si
+/// existe y, en cualquier otra ruta de navegación, `index.html`.
 ///
 /// Seguridad: se rechazan rutas con `..`, `\`, `:` o prefijo de unidad y, como
 /// defensa en profundidad, se verifica con rutas canónicas que el archivo final
 /// vive dentro del directorio del dashboard (evita lectura arbitraria de archivos).
+#[cfg(not(feature = "embed-dashboard"))]
 async fn spa_fallback(State(state): State<AppState>, req: Request) -> Response {
     let dist = PathBuf::from(&state.dashboard_dir);
     let dist_canon = dist.canonicalize().unwrap_or_else(|_| dist.clone());
@@ -236,4 +251,51 @@ async fn spa_fallback(State(state): State<AppState>, req: Request) -> Response {
         Ok(response) => response.map(axum::body::Body::new),
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
+}
+
+/// Fallback del SPA (modo embebido, binario de distribución): sirve los assets
+/// compilados dentro del propio ejecutable y hace fallback a `index.html`
+/// para las rutas de cliente (React Router).
+#[cfg(feature = "embed-dashboard")]
+async fn spa_fallback(State(_state): State<AppState>, req: Request) -> Response {
+    let path = req.uri().path().trim_start_matches('/');
+    let asset_path = if path.is_empty() { "index.html" } else { path };
+
+    let (file, served_path) = match EmbeddedDashboard::get(asset_path) {
+        Some(f) => (f, asset_path.to_string()),
+        None => match EmbeddedDashboard::get("index.html") {
+            Some(index) => (index, "index.html".to_string()),
+            None => {
+                return (
+                    StatusCode::NOT_FOUND,
+                    "Dashboard no incluido en este binario.",
+                )
+                    .into_response();
+            }
+        },
+    };
+
+    // Si la ruta no era un archivo real, servimos el index con tipo HTML.
+    let is_spa_fallback = served_path == "index.html" && asset_path != "index.html";
+    let content_type: String = if is_spa_fallback {
+        "text/html; charset=utf-8".to_string()
+    } else {
+        mime_guess::from_path(&served_path)
+            .first_or_octet_stream()
+            .essence_str()
+            .to_string()
+    };
+
+    let cache_control = if served_path.starts_with("assets/") {
+        "public, max-age=31536000, immutable"
+    } else {
+        "no-cache"
+    };
+
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(axum::http::header::CONTENT_TYPE, content_type)
+        .header(axum::http::header::CACHE_CONTROL, cache_control)
+        .body(axum::body::Body::from(file.data.into_owned()))
+        .unwrap_or_else(|_| StatusCode::INTERNAL_SERVER_ERROR.into_response())
 }
