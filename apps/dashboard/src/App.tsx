@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useApi } from "@/lib/client";
 import { AppLayout } from "@/components/layout/AppLayout";
@@ -13,7 +14,7 @@ import AlertsPage from "@/pages/Alerts";
 import AuditPage from "@/pages/Audit";
 import SettingsPage from "@/pages/Settings";
 
-function RequireAuth({ children }: { children: JSX.Element }) {
+function RequireAuth({ children }: { children: ReactElement }) {
   const { status } = useApi();
   const location = useLocation();
 

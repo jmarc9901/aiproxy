@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ShieldCheck, KeyRound, FlaskConical, AlertTriangle, ArrowRight, Sun, Moon, Lock } from "lucide-react";
+import { ShieldCheck, KeyRound, FlaskConical, TriangleAlert, ArrowRight, Sun, Moon, Lock } from "lucide-react";
 import { useApi } from "@/lib/client";
 import { useTheme } from "@/lib/hooks";
 import { ApiError } from "@/lib/api";
@@ -124,7 +124,7 @@ export default function LoginPage() {
                   role="alert"
                   className="flex items-start gap-2.5 rounded-md border border-danger/35 bg-danger/10 p-3 text-[12.5px] leading-5 text-[#ffc2cd]"
                 >
-                  <AlertTriangle size={16} className="mt-0.5 shrink-0 text-danger" />
+                  <TriangleAlert size={16} className="mt-0.5 shrink-0 text-danger" />
                   <span>{error}</span>
                 </div>
               )}

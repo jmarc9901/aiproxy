@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { CheckCircle2, AlertTriangle, Info, XCircle, X } from "lucide-react";
+import { CircleCheck, TriangleAlert, Info, CircleX, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type ToastKind = "success" | "error" | "info" | "warning";
@@ -29,9 +29,9 @@ interface ToastApi {
 const ToastContext = createContext<ToastApi | null>(null);
 
 const ICONS: Record<ToastKind, ReactNode> = {
-  success: <CheckCircle2 size={18} className="text-ok" />,
-  error: <XCircle size={18} className="text-danger" />,
-  warning: <AlertTriangle size={18} className="text-warn" />,
+  success: <CircleCheck size={18} className="text-ok" />,
+  error: <CircleX size={18} className="text-danger" />,
+  warning: <TriangleAlert size={18} className="text-warn" />,
   info: <Info size={18} className="text-info" />,
 };
 

@@ -16,10 +16,10 @@ import {
   Sun,
   Moon,
   LogOut,
-  Github,
   FlaskConical,
   X,
 } from "lucide-react";
+import { GithubIcon } from "@/components/ui/github-icon";
 import { cn } from "@/lib/utils";
 import { useApi } from "@/lib/client";
 import { useTheme, useAsync, usePolling } from "@/lib/hooks";
@@ -187,7 +187,7 @@ export function AppLayout() {
                 return (
                   <li key={item.to}>
                     {collapsed && !mobile ? (
-                      <Tooltip label={item.label} side="right" className="!left-[calc(100%_+_10px)] !top-1/2 !flex !w-full !-translate-y-1/2 !translate-x-0">
+                      <Tooltip label={item.label} side="right" className="left-[calc(100%_+_10px)]! top-1/2! flex! w-full! -translate-y-1/2! translate-x-0!">
                         {link}
                       </Tooltip>
                     ) : (
@@ -209,11 +209,11 @@ export function AppLayout() {
             rel="noreferrer noopener"
             className="nav-link text-[12.5px]"
           >
-            <Github size={17} />
+            <GithubIcon size={17} />
             <span>Documentación y GitHub</span>
           </a>
         ) : (
-          <Tooltip label="GitHub / documentación" side="right" className="!left-[calc(100%_+_10px)] !top-1/2 !flex !w-full !-translate-y-1/2 !translate-x-0">
+          <Tooltip label="GitHub / documentación" side="right" className="left-[calc(100%_+_10px)]! top-1/2! flex! w-full! -translate-y-1/2! translate-x-0!">
             <a
               href="https://github.com/jmarc9901/aiproxy"
               target="_blank"
@@ -221,7 +221,7 @@ export function AppLayout() {
               aria-label="GitHub y documentación"
               className="nav-link justify-center px-0"
             >
-              <Github size={18} />
+              <GithubIcon size={18} />
             </a>
           </Tooltip>
         )}
@@ -315,7 +315,7 @@ export function AppLayout() {
                 className="focus-ring flex h-9 items-center gap-2 rounded-md border border-line bg-surface py-1 pl-1 pr-2 transition-colors hover:bg-surface2 sm:pr-2.5"
                 aria-label="Menú de sesión"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-gradient-to-br from-brand-cyan via-brand to-brand-violet text-[11px] font-extrabold text-white">
+                <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-linear-to-br from-brand-cyan via-brand to-brand-violet text-[11px] font-extrabold text-white">
                   AD
                 </span>
                 <span className="hidden text-left leading-tight sm:block">
@@ -341,7 +341,7 @@ export function AppLayout() {
               Ajustes
             </DropdownItem>
             <DropdownItem
-              icon={<Github size={15} />}
+              icon={<GithubIcon size={15} />}
               onClick={() => window.open("https://github.com/jmarc9901/aiproxy", "_blank", "noopener")}
             >
               Repositorio

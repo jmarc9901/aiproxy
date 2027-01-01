@@ -53,7 +53,7 @@ export function Wordmark({ className, compact = false }: { className?: string; c
         className,
       )}
     >
-      <span className="bg-gradient-to-r from-brand-cyan via-brand to-brand-violet bg-clip-text text-transparent">
+      <span className="bg-linear-to-r from-brand-cyan via-brand to-brand-violet bg-clip-text text-transparent">
         AI
       </span>
       <span className="text-ink">Proxy</span>

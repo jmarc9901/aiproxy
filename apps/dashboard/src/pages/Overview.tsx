@@ -290,7 +290,7 @@ export default function OverviewPage() {
                       </div>
                       <div className="h-2 overflow-hidden rounded-full bg-surface2">
                         <div
-                          className="h-full rounded-full bg-gradient-to-r from-brand-cyan via-brand to-brand-violet transition-[width] duration-500"
+                          className="h-full rounded-full bg-linear-to-r from-brand-cyan via-brand to-brand-violet transition-[width] duration-500"
                           style={{ width: `${(m.requests / maxModelReq) * 100}%` }}
                         />
                       </div>

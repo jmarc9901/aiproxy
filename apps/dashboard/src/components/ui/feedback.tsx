@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { AlertTriangle, Inbox, RefreshCw, Copy, Check, Loader2 } from "lucide-react";
+import { TriangleAlert, Inbox, RefreshCw, Copy, Check, LoaderCircle } from "lucide-react";
 import { useState } from "react";
 import { cn, copyToClipboard } from "@/lib/utils";
 import { Button } from "./button";
@@ -7,7 +7,7 @@ import { Dialog } from "./dialog";
 
 /* ---------- Spinner ---------- */
 export function Spinner({ size = 18, className }: { size?: number; className?: string }) {
-  return <Loader2 size={size} className={cn("animate-spin text-brand", className)} aria-hidden />;
+  return <LoaderCircle size={size} className={cn("animate-spin text-brand", className)} aria-hidden />;
 }
 
 export function PageLoader({ label = "Cargando…" }: { label?: string }) {
@@ -97,7 +97,7 @@ export function ErrorState({
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-danger/30 bg-danger/[0.06] px-6 py-12 text-center">
       <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-danger/30 bg-danger/10 text-danger">
-        <AlertTriangle size={22} />
+        <TriangleAlert size={22} />
       </div>
       <h3 className="text-[15px] font-bold text-ink">{title}</h3>
       <p className="max-w-md text-[13px] leading-5 text-muted">{message}</p>

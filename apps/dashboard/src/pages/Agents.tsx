@@ -6,8 +6,8 @@ import {
   Trash2,
   Blocks,
   Wrench,
-  CheckCircle2,
-  XCircle,
+  CircleCheck,
+  CircleX,
   Terminal,
   Globe,
   Network,
@@ -604,11 +604,11 @@ function ApprovalCard({ a, onDecided }: { a: Approval; onDecided: () => void }) 
         </div>
         <div className="flex gap-2">
           <Button variant="success" size="sm" onClick={() => decide("approve")} disabled={busy !== null}>
-            {busy === "approve" ? <Spinner size={14} className="text-[#04130d]" /> : <CheckCircle2 size={14} />}
+            {busy === "approve" ? <Spinner size={14} className="text-[#04130d]" /> : <CircleCheck size={14} />}
             Aprobar
           </Button>
           <Button variant="dangerOutline" size="sm" onClick={() => decide("deny")} disabled={busy !== null}>
-            {busy === "deny" ? <Spinner size={14} /> : <XCircle size={14} />}
+            {busy === "deny" ? <Spinner size={14} /> : <CircleX size={14} />}
             Denegar
           </Button>
         </div>
@@ -678,7 +678,7 @@ function ApprovalsTab() {
         ) : pendingItems.length === 0 ? (
           <div className="card">
             <EmptyState
-              icon={<CheckCircle2 size={22} />}
+              icon={<CircleCheck size={22} />}
               title="No hay aprobaciones pendientes"
               description="Cuando un agente ejecute una herramienta que requiere revisión, la solicitud aparecerá aquí."
             />
@@ -725,9 +725,9 @@ function ApprovalsTab() {
                   </TD>
                   <TD>
                     {a.status === "approved" ? (
-                      <Badge tone="success"><CheckCircle2 size={12} /> Aprobada</Badge>
+                      <Badge tone="success"><CircleCheck size={12} /> Aprobada</Badge>
                     ) : (
-                      <Badge tone="danger"><XCircle size={12} /> Denegada</Badge>
+                      <Badge tone="danger"><CircleX size={12} /> Denegada</Badge>
                     )}
                   </TD>
                   <TD className="hidden sm:table-cell">

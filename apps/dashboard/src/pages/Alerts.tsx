@@ -3,10 +3,10 @@ import { useNavigate } from "react-router-dom";
 import {
   Bell,
   BellOff,
-  AlertOctagon,
-  AlertTriangle,
+  OctagonAlert,
+  TriangleAlert,
   Info,
-  CheckCircle2,
+  CircleCheck,
   CheckCheck,
   ArrowRight,
 } from "lucide-react";
@@ -29,8 +29,8 @@ import {
 type Filter = "open" | "resolved" | "all";
 
 function SeverityIcon({ severity, size = 20 }: { severity: Severity | string; size?: number }) {
-  if (severity === "critical" || severity === "high") return <AlertOctagon size={size} />;
-  if (severity === "medium" || severity === "low") return <AlertTriangle size={size} />;
+  if (severity === "critical" || severity === "high") return <OctagonAlert size={size} />;
+  if (severity === "medium" || severity === "low") return <TriangleAlert size={size} />;
   return <Info size={size} />;
 }
 
@@ -108,7 +108,7 @@ function AlertCard({ alert, onResolved }: { alert: Alert; onResolved: () => void
 
         {open && (
           <Button variant="outline" size="sm" onClick={resolve} disabled={busy} className="shrink-0">
-            {busy ? <Spinner size={14} /> : <CheckCircle2 size={14} />}
+            {busy ? <Spinner size={14} /> : <CircleCheck size={14} />}
             Resolver
           </Button>
         )}

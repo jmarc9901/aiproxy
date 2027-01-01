@@ -8,9 +8,9 @@ import {
   KeyRound,
   Link2,
   Cpu,
-  CheckCircle2,
-  XCircle,
-  Loader2,
+  CircleCheck,
+  CircleX,
+  LoaderCircle,
   Power,
 } from "lucide-react";
 import { useApi } from "@/lib/client";
@@ -303,7 +303,7 @@ export default function ProvidersPage() {
                         : "border-danger/35 bg-danger/10 text-[#ffb4c0]",
                     )}
                   >
-                    {test.ok ? <CheckCircle2 size={14} className="mt-px shrink-0" /> : <XCircle size={14} className="mt-px shrink-0" />}
+                    {test.ok ? <CircleCheck size={14} className="mt-px shrink-0" /> : <CircleX size={14} className="mt-px shrink-0" />}
                     <span>
                       {test.message}
                       {test.latency_ms != null && <span className="ml-1 font-mono">({test.latency_ms} ms)</span>}
@@ -313,7 +313,7 @@ export default function ProvidersPage() {
 
                 <div className="mt-4 flex items-center gap-2 border-t border-line/70 pt-3.5">
                   <Button variant="outline" size="sm" onClick={() => runTest(p)} disabled={testingId === p.id}>
-                    {testingId === p.id ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}
+                    {testingId === p.id ? <LoaderCircle size={14} className="animate-spin" /> : <Zap size={14} />}
                     Probar
                   </Button>
                   <div className="ml-auto flex gap-1">
@@ -353,7 +353,7 @@ export default function ProvidersPage() {
               Cancelar
             </Button>
             <Button type="submit" form="provider-form" disabled={saving}>
-              {saving ? <Loader2 size={15} className="animate-spin" /> : <Power size={15} />}
+              {saving ? <LoaderCircle size={15} className="animate-spin" /> : <Power size={15} />}
               {editing ? "Guardar cambios" : "Crear proveedor"}
             </Button>
           </>

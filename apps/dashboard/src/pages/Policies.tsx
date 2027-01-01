@@ -627,7 +627,7 @@ export default function PoliciesPage() {
             />
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <Label htmlFor="threshold" className="!mb-0">
+                <Label htmlFor="threshold" className="mb-0!">
                   Umbral de puntuación
                 </Label>
                 <span className="rounded-md border border-line bg-bg/60 px-2 py-0.5 font-mono text-[12.5px] font-bold text-brand-cyan">

@@ -4,7 +4,6 @@ import {
   HeartPulse,
   FolderCog,
   ShieldCheck,
-  Github,
   BookOpen,
   LogOut,
   FlaskConical,
@@ -15,9 +14,10 @@ import {
   KeyRound,
   RefreshCw,
   Cpu,
-  CheckCircle2,
-  XCircle,
+  CircleCheck,
+  CircleX,
 } from "lucide-react";
+import { GithubIcon } from "@/components/ui/github-icon";
 import { useApi } from "@/lib/client";
 import { useAsync } from "@/lib/hooks";
 import {
@@ -105,7 +105,7 @@ export default function SettingsPage() {
             ) : h ? (
               <>
                 <div className="flex flex-wrap items-center gap-2 rounded-md border border-ok/30 bg-ok/[0.08] px-3 py-2.5">
-                  <CheckCircle2 size={17} className="text-ok" />
+                  <CircleCheck size={17} className="text-ok" />
                   <span className="text-[13.5px] font-bold text-ink">Servicio operativo</span>
                   <Badge tone="success" className="ml-auto font-mono">
                     {h.status}
@@ -145,7 +145,7 @@ export default function SettingsPage() {
                           </span>
                         ) : (
                           <span className="ml-auto inline-flex items-center gap-1 text-[11.5px] font-bold text-muted">
-                            <XCircle size={13} /> inactivo
+                            <CircleX size={13} /> inactivo
                           </span>
                         )}
                       </li>
@@ -169,7 +169,7 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex items-center gap-3 rounded-md border border-line/70 bg-bg/35 px-3 py-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-brand-cyan via-brand to-brand-violet text-sm font-extrabold text-white">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-linear-to-br from-brand-cyan via-brand to-brand-violet text-sm font-extrabold text-white">
                 AD
               </span>
               <div className="min-w-0 flex-1">
@@ -263,7 +263,7 @@ export default function SettingsPage() {
               rel="noreferrer noopener"
               className="group flex items-center gap-3 rounded-md border border-line/70 bg-bg/35 px-3 py-3 transition-colors hover:border-brand/50 hover:bg-brand/[0.07]"
             >
-              <Github size={19} className="shrink-0 text-ink" />
+              <GithubIcon size={19} className="shrink-0 text-ink" />
               <span className="min-w-0 flex-1">
                 <span className="block text-[13.5px] font-bold text-ink">Repositorio en GitHub</span>
                 <span className="block truncate font-mono text-[11.5px] text-muted">github.com/jmarc9901/aiproxy</span>
@@ -305,7 +305,7 @@ export default function SettingsPage() {
           <LogoLockup size={56} />
           <div className="relative min-w-0 flex-1">
             <h2 className="text-xl font-extrabold tracking-tight text-ink">
-              AIProxy · <span className="bg-gradient-to-r from-brand-cyan via-brand to-brand-violet bg-clip-text text-transparent">Tu IA, bajo control</span>
+              AIProxy · <span className="bg-linear-to-r from-brand-cyan via-brand to-brand-violet bg-clip-text text-transparent">Tu IA, bajo control</span>
             </h2>
             <p className="mt-1.5 max-w-3xl text-[13.5px] leading-6 text-muted">
               Firewall y centro de control local para IAs. Se sitúa entre tus aplicaciones/agentes y
