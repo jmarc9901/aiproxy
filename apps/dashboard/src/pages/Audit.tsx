@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ScrollText, ChevronRight, ShieldCheck, KeyRound, ServerCog, Bell, Blocks, Settings2, LogIn, Gauge } from "lucide-react";
+import { ScrollText, ChevronRight, ShieldCheck, KeyRound, ServerCog, Bell, Blocks, Settings2, LogIn, Gauge, FileDown, FileJson } from "lucide-react";
 import { useApi } from "@/lib/client";
+import { TOKEN_KEY } from "@/lib/api";
 import { useAsync } from "@/lib/hooks";
 import type { AuditEvent } from "@/lib/types";
 import { cn, formatDateTimeFull, timeAgo } from "@/lib/utils";
@@ -120,19 +121,55 @@ function AuditRow({ event }: { event: AuditEvent }) {
 }
 
 export default function AuditPage() {
-  const { api } = useApi();
+  const { api, demo } = useApi();
   const state = useAsync(() => api.listAudit({ limit: 200 }), [api]);
   const events = state.data?.items ?? [];
+  const [exporting, setExporting] = useState<"md" | "json" | null>(null);
+
+  async function downloadCompliance(format: "md" | "json") {
+    try {
+      setExporting(format);
+      const token = localStorage.getItem(TOKEN_KEY) ?? "";
+      const res = await fetch(`/api/v1/reports/compliance?format=${format}&range=30d`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download =
+        format === "md" ? "aiproxy-informe-cumplimiento.md" : "aiproxy-informe-cumplimiento.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } finally {
+      setExporting(null);
+    }
+  }
 
   return (
     <div>
       <PageHeader
         title="Auditoría"
-        description="Registro de acciones administrativas y eventos de seguridad. Las filas con detalle se expanden al hacer clic."
+        description="Registro de acciones administrativas y eventos de seguridad. Las filas con detalle se expanden al hacer clic. Exporta el informe de cumplimiento RGPD / UE AI Act con evidencia real."
         actions={
-          <Button variant="outline" size="sm" onClick={state.reload} disabled={state.loading}>
-            <ScrollText size={14} /> Recargar
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {!demo && (
+              <>
+                <Button variant="outline" size="sm" onClick={() => downloadCompliance("md")} disabled={exporting !== null}>
+                  <FileDown size={14} /> {exporting === "md" ? "Generando…" : "Informe MD"}
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => downloadCompliance("json")} disabled={exporting !== null}>
+                  <FileJson size={14} /> {exporting === "json" ? "Generando…" : "JSON"}
+                </Button>
+              </>
+            )}
+            <Button variant="outline" size="sm" onClick={state.reload} disabled={state.loading}>
+              <ScrollText size={14} /> Recargar
+            </Button>
+          </div>
         }
       />
       <div className="card overflow-hidden">
