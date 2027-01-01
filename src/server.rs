@@ -137,7 +137,9 @@ pub async fn run(config_path: Option<PathBuf>) -> anyhow::Result<()> {
     );
     if token_generated_now {
         println!("  Token admin:        {admin_token}");
-        println!("  (Generado ahora y guardado en la BD. Guárdalo; puedes fijar AIPROXY_ADMIN_TOKEN.)");
+        println!(
+            "  (Generado ahora y guardado en la BD. Guárdalo; puedes fijar AIPROXY_ADMIN_TOKEN.)"
+        );
     } else {
         println!("  Token admin:        configurado por archivo/entorno o ya existente en la BD.");
         println!("  (Si lo olvidas, define AIPROXY_ADMIN_TOKEN al arrancar para rotarlo.)");
@@ -153,7 +155,10 @@ pub async fn run(config_path: Option<PathBuf>) -> anyhow::Result<()> {
 async fn security_headers(req: Request, next: Next) -> Response {
     let mut response = next.run(req).await;
     let headers = response.headers_mut();
-    headers.insert("x-content-type-options", HeaderValue::from_static("nosniff"));
+    headers.insert(
+        "x-content-type-options",
+        HeaderValue::from_static("nosniff"),
+    );
     headers.insert("x-frame-options", HeaderValue::from_static("DENY"));
     headers.insert("referrer-policy", HeaderValue::from_static("no-referrer"));
     headers.insert(
