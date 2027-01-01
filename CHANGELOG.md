@@ -3,6 +3,12 @@
 Todos los cambios relevantes de AIProxy se documentan aquí. Formato basado en
 [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y versionado semántico.
 
+## [Unreleased]
+
+### Añadido
+- Informe de cumplimiento en formato **HTML autónomo imprimible a PDF**
+  (`?format=html`) y botón **HTML/PDF** en la página Auditoría.
+
 ## [0.3.0] — 2027-01-01
 
 ### Añadido
