@@ -3,6 +3,7 @@
 pub mod gov;
 pub mod logs;
 pub mod policies;
+pub mod reports;
 
 use axum::extract::State;
 use axum::http::HeaderMap;
@@ -56,6 +57,8 @@ pub fn router() -> Router<AppState> {
             "/policies",
             get(policies::get_policies).put(policies::put_policies),
         )
+        // Informes
+        .route("/reports/compliance", get(reports::compliance))
         // Alertas / auditoría
         .route("/alerts", get(gov::list_alerts))
         .route("/alerts/{id}/resolve", post(gov::resolve_alert))
