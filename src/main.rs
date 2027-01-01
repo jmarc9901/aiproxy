@@ -44,6 +44,12 @@ enum Command {
     },
     /// Comprueba la instalación, la base de datos y los proveedores.
     Doctor,
+    /// Proxy MCP por stdio: `aiproxy mcp-proxy -- <comando-servidor-mcp>`.
+    McpProxy {
+        /// Comando y argumentos del servidor MCP (después de `--`).
+        #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
+        command: Vec<String>,
+    },
 }
 
 #[derive(Subcommand)]
@@ -215,5 +221,6 @@ async fn main() -> anyhow::Result<()> {
         Command::Init { force } => init_config(cli.config, force),
         Command::Key { cmd } => key_command(cli.config, cmd).await,
         Command::Doctor => doctor(cli.config).await,
+        Command::McpProxy { command } => aiproxy::mcp_proxy::run(cli.config, command).await,
     }
 }

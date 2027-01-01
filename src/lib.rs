@@ -14,6 +14,7 @@ pub mod crypto;
 pub mod db;
 pub mod error;
 pub mod httpapi;
+pub mod mcp_proxy;
 pub mod observability;
 pub mod policy;
 pub mod proxy;

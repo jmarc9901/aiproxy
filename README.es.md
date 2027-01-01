@@ -137,6 +137,20 @@ claude
 
 Añade un proveedor Anthropic (`base_url: https://api.anthropic.com/v1`, `api_key_env: ANTHROPIC_API_KEY`) y enruta los modelos `claude-*` hacia él. AIProxy inspecciona el *system prompt*, los mensajes, los **resultados de herramientas** (inyección indirecta desde archivos/web/estado de un juego), las descripciones y los bloques `tool_use`; los secretos/PII se redactan y las herramientas peligrosas se bloquean o pasan a la cola de aprobación MCP. El streaming SSE está soportado. Verificado con `node scripts/smoke-anthropic.mjs` (13 comprobaciones).
 
+### Gobierna servidores MCP locales (proxy stdio real)
+
+AIProxy se intercala **entre un cliente MCP** (Claude Code, Cursor, OpenCode) **y un servidor MCP local** aplicando la misma política `allow / review / deny` con una cola de aprobación en vivo:
+
+```bash
+# El cliente MCP lanza AIProxy como comando de servidor, y AIProxy lanza el servidor real:
+aiproxy --config aiproxy.yaml mcp-proxy -- node ./mi-servidor-mcp.js
+```
+
+- `initialize`, `tools/list` y los `tools/call` permitidos se retransmiten de forma transparente por JSON-RPC stdio.
+- Las herramientas denegadas reciben un error JSON-RPC (`-32001`) y **nunca llegan al servidor**.
+- Las herramientas en `review` crean una aprobación en **Agentes y MCP → Aprobaciones**; la llamada se retiene (hasta 120 s) hasta aprobar/denegar desde el dashboard o la API.
+- Cada decisión queda en la auditoría. Verificado con `node scripts/smoke-mcp-proxy.mjs` (5 comprobaciones) contra `scripts/fake-mcp-server.mjs`.
+
 ### Conectar cualquier cliente compatible con OpenAI
 
 Cambia la URL base y usa una clave virtual (o el token admin) como API key:
