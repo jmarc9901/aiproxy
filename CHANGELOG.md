@@ -3,6 +3,21 @@
 Todos los cambios relevantes de AIProxy se documentan aquí. Formato basado en
 [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y versionado semántico.
 
+## [0.3.0] — 2027-01-01
+
+### Añadido
+- **Dashboard embebido en el binario** con la feature `embed-dashboard`
+  (`rust-embed` + `mime_guess`): el `.exe` de release sirve la SPA y los assets
+  sin necesidad de `apps/dashboard/dist`; fallback SPA a `index.html` y cabeceras
+  de caché para assets hasheados.
+- **Informe de cumplimiento** `GET /api/v1/reports/compliance?format=md|json`
+  con agregación real y 12 controles RGPD/UE AI Act con evidencia.
+- Botones de exportación Markdown/JSON en la página Auditoría del dashboard.
+
+### Verificación
+- Binario embebido probado desde un directorio vacío (UI, rutas SPA, assets y API).
+- Informe verificado con datos reales y `401` sin token.
+
 ## [0.2.0] — 2027-01-01
 
 ### Añadido
@@ -53,5 +68,6 @@ Todos los cambios relevantes de AIProxy se documentan aquí. Formato basado en
 - Documentación EN/ES, manual de usuario, guía de despliegue, documentación
   académica (TFG), Dockerfile/compose, smoke E2E y release con binario Windows.
 
+[0.3.0]: https://github.com/jmarc9901/aiproxy/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/jmarc9901/aiproxy/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/jmarc9901/aiproxy/releases/tag/v0.1.0
